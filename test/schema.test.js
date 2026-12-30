@@ -1445,6 +1445,63 @@ describe("schema.json", function () {
     expect(v(pipeline)).to.eql(true);
   });
 
+  it("should reject steps missing a step type or type-identifying key", function () {
+    const ajv = new Ajv({ allErrors: true });
+    const v = ajv.compile(schema);
+    for (const step of [
+      {},
+      { name: "foo" },
+      { label: "Deploy" },
+      { key: "orphan-step" },
+      { branches: "main", if: "build.branch == 'main'" },
+      { agents: { queue: "default" } },
+      { continue_on_failure: true },
+      { fields: [{ text: "Release Name", key: "release-name" }] },
+      { command: {} },
+      { command: { label: "missing inner command" } },
+      { command: { command: "echo a" }, script: { command: "echo b" } },
+      { wait: {}, waiter: {} },
+    ]) {
+      expect(v({ steps: [step] }), JSON.stringify(step)).to.eql(false);
+      expect(
+        v({ steps: [{ group: "Tests", steps: [step] }] }),
+        `group: ${JSON.stringify(step)}`,
+      ).to.eql(false);
+    }
+  });
+
+  it("should accept valid steps with explicit type or type-identifying keys", function () {
+    const ajv = new Ajv({ allErrors: true });
+    const v = ajv.compile(schema);
+    for (const step of [
+      { command: "echo hello" },
+      { commands: ["echo hello"] },
+      { plugins: [{ "docker#v5.0.0": { image: "alpine" } }] },
+      { type: "script" },
+      { type: "command" },
+      { command: { command: "echo hello" } },
+      { command: { plugins: [{ "docker#v5.0.0": { image: "alpine" } }] } },
+      { wait: null },
+      { type: "wait" },
+      { wait: { continue_on_failure: true } },
+      { waiter: { continue_on_failure: true } },
+      { block: "Release" },
+      { type: "block" },
+      { block: { fields: [{ text: "Name", key: "name" }] } },
+      { input: "Release" },
+      { type: "input" },
+      { input: { fields: [{ text: "Name", key: "name" }] } },
+      { trigger: "deploy-pipeline" },
+      { trigger: { trigger: "deploy-pipeline" } },
+    ]) {
+      expect(v({ steps: [step] }), JSON.stringify(step)).to.eql(true);
+      expect(
+        v({ steps: [{ group: "Tests", steps: [step] }] }),
+        `group: ${JSON.stringify(step)}`,
+      ).to.eql(true);
+    }
+  });
+
   it("should verify groupStep.steps uses the same-ish items as root steps", function () {
     const mainList = schema.definitions.pipelineSteps.items.anyOf;
     const groupList = schema.definitions.groupSteps.items.anyOf;

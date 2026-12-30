@@ -909,6 +909,7 @@
           "$ref": "#/definitions/blockStep"
         }
       },
+      "required": ["block"],
       "additionalProperties": false
     },
     "stringBlockStep": {
@@ -980,6 +981,7 @@
           "$ref": "#/definitions/inputStep"
         }
       },
+      "required": ["input"],
       "additionalProperties": false
     },
     "stringInputStep": {
@@ -1394,6 +1396,12 @@
           "$ref": "#/definitions/secrets"
         }
       },
+      "anyOf": [
+        { "required": ["command"] },
+        { "required": ["commands"] },
+        { "required": ["plugins"] },
+        { "required": ["type"] }
+      ],
       "additionalProperties": false
     },
     "nestedCommandStep": {
@@ -1403,6 +1411,11 @@
         "commands": { "$ref": "#/definitions/commandStep" },
         "script": { "$ref": "#/definitions/commandStep" }
       },
+      "oneOf": [
+        { "required": ["command"] },
+        { "required": ["commands"] },
+        { "required": ["script"] }
+      ],
       "additionalProperties": false
     },
     "stringWaitStep": {
@@ -1468,6 +1481,7 @@
           "$ref": "#/definitions/waitStep"
         }
       },
+      "oneOf": [{ "required": ["wait"] }, { "required": ["waiter"] }],
       "additionalProperties": false
     },
     "triggerStep": {
@@ -1567,6 +1581,7 @@
           "$ref": "#/definitions/triggerStep"
         }
       },
+      "required": ["trigger"],
       "additionalProperties": false
     },
     "groupSteps": {
@@ -1574,15 +1589,36 @@
       "description": "A list of steps",
       "items": {
         "anyOf": [
-          { "$ref": "#/definitions/blockStep" },
+          {
+            "allOf": [
+              { "$ref": "#/definitions/blockStep" },
+              {
+                "anyOf": [{ "required": ["block"] }, { "required": ["type"] }]
+              }
+            ]
+          },
           { "$ref": "#/definitions/nestedBlockStep" },
           { "$ref": "#/definitions/stringBlockStep" },
-          { "$ref": "#/definitions/inputStep" },
+          {
+            "allOf": [
+              { "$ref": "#/definitions/inputStep" },
+              {
+                "anyOf": [{ "required": ["input"] }, { "required": ["type"] }]
+              }
+            ]
+          },
           { "$ref": "#/definitions/nestedInputStep" },
           { "$ref": "#/definitions/stringInputStep" },
           { "$ref": "#/definitions/commandStep" },
           { "$ref": "#/definitions/nestedCommandStep" },
-          { "$ref": "#/definitions/waitStep" },
+          {
+            "allOf": [
+              { "$ref": "#/definitions/waitStep" },
+              {
+                "anyOf": [{ "required": ["wait"] }, { "required": ["type"] }]
+              }
+            ]
+          },
           { "$ref": "#/definitions/nestedWaitStep" },
           { "$ref": "#/definitions/stringWaitStep" },
           { "$ref": "#/definitions/triggerStep" },
@@ -1645,15 +1681,36 @@
       "type": "array",
       "items": {
         "anyOf": [
-          { "$ref": "#/definitions/blockStep" },
+          {
+            "allOf": [
+              { "$ref": "#/definitions/blockStep" },
+              {
+                "anyOf": [{ "required": ["block"] }, { "required": ["type"] }]
+              }
+            ]
+          },
           { "$ref": "#/definitions/nestedBlockStep" },
           { "$ref": "#/definitions/stringBlockStep" },
-          { "$ref": "#/definitions/inputStep" },
+          {
+            "allOf": [
+              { "$ref": "#/definitions/inputStep" },
+              {
+                "anyOf": [{ "required": ["input"] }, { "required": ["type"] }]
+              }
+            ]
+          },
           { "$ref": "#/definitions/nestedInputStep" },
           { "$ref": "#/definitions/stringInputStep" },
           { "$ref": "#/definitions/commandStep" },
           { "$ref": "#/definitions/nestedCommandStep" },
-          { "$ref": "#/definitions/waitStep" },
+          {
+            "allOf": [
+              { "$ref": "#/definitions/waitStep" },
+              {
+                "anyOf": [{ "required": ["wait"] }, { "required": ["type"] }]
+              }
+            ]
+          },
           { "$ref": "#/definitions/nestedWaitStep" },
           { "$ref": "#/definitions/stringWaitStep" },
           { "$ref": "#/definitions/triggerStep" },
